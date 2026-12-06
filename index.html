@@ -350,6 +350,60 @@
         </div>
       </div>
 
+      <!-- Salary Config Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="p-2 rounded-xl bg-teal-50 text-teal-600"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Mi Salario</h3>
+              <p class="text-xs text-slate-500">Configura tu sueldo semanal o quincenal y regístralo con un clic</p>
+            </div>
+          </div>
+          <button id="btnRegisterSalaryNow" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Registrar pago de salario
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div>
+            <label for="inputSalaryAmount" class="block text-xs font-semibold text-slate-700 mb-1">Monto por pago</label>
+            <input id="inputSalaryAmount" type="number" min="0" step="0.01" placeholder="4250" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="selectSalaryFrequency" class="block text-xs font-semibold text-slate-700 mb-1">Frecuencia de pago</label>
+            <select id="selectSalaryFrequency" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="semanal">Semanal (cada semana)</option>
+              <option value="quincenal">Quincenal (cada 15 días)</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputSalaryDate" class="block text-xs font-semibold text-slate-700 mb-1">Fecha de pago (marca calendario)</label>
+            <input id="inputSalaryDate" type="date" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="text-xs text-slate-500 block">Ingreso mensual estimado</span>
+            <span id="salaryMonthlyEstimate" class="text-base font-extrabold text-teal-600">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Non-Recurring Incomes Header & Quick Add -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Ingresos Extra / No Recurrentes y Historial</h3>
+          <p class="text-xs text-slate-500">Registra ventas, bonos, trabajos freelance, reembolsos u otros ingresos únicos</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-income-type-filter="all" type="button" class="income-type-filter-btn px-3 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer">Todos</button>
+          <button data-income-type-filter="non_recurring" type="button" class="income-type-filter-btn px-3 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer">No recurrentes</button>
+          <button data-income-type-filter="salary" type="button" class="income-type-filter-btn px-3 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer">Salarios</button>
+          <button id="btnNewNonRecurringIncome" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-xs transition cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Ingreso No Recurrente
+          </button>
+        </div>
+      </div>
+
       <!-- Income Filters -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center gap-3">
         <div class="relative flex-1 min-w-[200px]">
@@ -632,6 +686,7 @@
           <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
 
           <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Ingreso / Salario</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Gasto</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Servicio</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Anotación</span>
@@ -874,9 +929,15 @@
           appTitle: 'Mi Control Financiero'
         },
         initialBalance: 15000,
+        incomeTypeFilter: 'all',
+        salary: {
+          amount: 4250,
+          frequency: 'quincenal',
+          nextDate: '2026-12-15'
+        },
         incomes: [
-          { id: 'inc_1', date: '2026-12-01', concept: 'Sueldo quincenal', category: 'Sueldo', payment: 'Transferencia', amount: 8500 },
-          { id: 'inc_2', date: '2026-12-04', concept: 'Proyecto freelance', category: 'Freelance', payment: 'Transferencia', amount: 2400 }
+          { id: 'inc_1', date: '2026-12-01', concept: 'Sueldo quincenal', category: 'Sueldo', payment: 'Transferencia', amount: 8500, nonRecurring: false },
+          { id: 'inc_2', date: '2026-12-04', concept: 'Proyecto freelance', category: 'Freelance', payment: 'Transferencia', amount: 2400, nonRecurring: true }
         ],
         serviceFilter: 'all',
         sharedFilter: 'all',
@@ -974,6 +1035,9 @@
       let state = loadState();
       if (!state.settings) state.settings = { darkMode: false, currency: 'MXN', appTitle: 'Mi Control Financiero' };
       if (typeof state.initialBalance !== 'number') state.initialBalance = 0;
+      if (!state.incomeTypeFilter) state.incomeTypeFilter = 'all';
+      if (!state.salary) state.salary = { amount: 0, frequency: 'quincenal', nextDate: todayISO() };
+      if (!state.salary.nextDate) state.salary.nextDate = todayISO();
       if (!Array.isArray(state.incomes)) state.incomes = [];
       if (!Array.isArray(state.calendarNotes)) state.calendarNotes = [];
       if (!state.vehicle) state.vehicle = { name: 'Mi Vehículo', year: '2020', mileage: 0, nextServiceMileage: 5000 };
@@ -1003,6 +1067,17 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function salaryMatchesDate(dateStr) {
+        const sal = state.salary;
+        if (!sal || !(Number(sal.amount) > 0) || !sal.nextDate) return false;
+        const start = new Date(sal.nextDate + 'T00:00:00');
+        const target = new Date(dateStr + 'T00:00:00');
+        const diffDays = Math.round((target - start) / 86400000);
+        if (diffDays < 0) return false;
+        if (sal.frequency === 'semanal') return diffDays % 7 === 0;
+        return diffDays % 15 === 0;
       }
 
       function serviceMatchesDate(srv, year, month0, day) {
@@ -1591,6 +1666,8 @@
           const dateStr = `${year}-${mm}-${dd}`;
 
           const dayExpenses = state.expenses.filter((e) => e.date === dateStr);
+          const dayIncomes = state.incomes.filter((i) => i.date === dateStr);
+          const hasScheduledSalary = salaryMatchesDate(dateStr);
           const dayServices = state.services.filter((srv) => serviceMatchesDate(srv, year, month, day));
           const dayNotes = state.calendarNotes.filter((n) => n.date === dateStr);
 
@@ -1599,6 +1676,8 @@
 
           const dayTotal = dayExpenses.reduce((a, b) => a + (Number(b.amount) || 0), 0)
             + dayNotes.filter((n) => n.type === 'gasto').reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          const dayIncomeTotal = dayIncomes.reduce((a, b) => a + (Number(b.amount) || 0), 0)
+            + (hasScheduledSalary && !dayIncomes.some((i) => i.category === 'Sueldo') ? (Number(state.salary.amount) || 0) : 0);
 
           cells += `
             <button type="button" data-cal-day="${dateStr}" class="h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${
@@ -1611,13 +1690,14 @@
               <div class="flex items-center justify-between w-full">
                 <span class="text-xs font-bold ${isSelected ? 'text-sky-700' : isToday ? 'text-emerald-700' : 'text-slate-700'}">${day}</span>
                 <div class="flex items-center gap-0.5">
+                  ${(dayIncomes.length || hasScheduledSalary) ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
                   ${dayExpenses.length ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
                   ${dayServices.length ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}
                   ${dayNotes.length ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>' : ''}
                 </div>
               </div>
               <div class="w-full truncate">
-                ${dayTotal > 0 ? `<span class="text-[10px] font-semibold text-rose-600">-${formatMoney(dayTotal)}</span>` : dayServices.length ? `<span class="text-[10px] font-medium text-amber-600">${dayServices.length} serv.</span>` : ''}
+                ${dayIncomeTotal > 0 ? `<span class="text-[10px] font-semibold text-emerald-600">+${formatMoney(dayIncomeTotal)}</span>` : dayTotal > 0 ? `<span class="text-[10px] font-semibold text-rose-600">-${formatMoney(dayTotal)}</span>` : dayServices.length ? `<span class="text-[10px] font-medium text-amber-600">${dayServices.length} serv.</span>` : ''}
               </div>
             </button>
           `;
@@ -1630,17 +1710,42 @@
         const selYear = parseInt(selParts[0], 10);
         const selMonth0 = parseInt(selParts[1], 10) - 1;
         const selectedDayNum = parseInt(selParts[2], 10);
+        const selIncomes = state.incomes.filter((i) => i.date === calSelectedDate);
+        const selScheduledSalary = salaryMatchesDate(calSelectedDate) && !selIncomes.some((i) => i.category === 'Sueldo');
         const selExpenses = state.expenses.filter((e) => e.date === calSelectedDate);
         const selServices = state.services.filter((srv) => serviceMatchesDate(srv, selYear, selMonth0, selectedDayNum));
         const selNotes = state.calendarNotes.filter((n) => n.date === calSelectedDate);
 
         const listEl = document.getElementById('calSelectedDayList');
-        if (!selExpenses.length && !selServices.length && !selNotes.length) {
+        if (!selIncomes.length && !selScheduledSalary && !selExpenses.length && !selServices.length && !selNotes.length) {
           listEl.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Sin movimientos o anotaciones en esta fecha.</p>';
           return;
         }
 
         let html = '';
+        if (selScheduledSalary) {
+          const freqLabel = state.salary.frequency === 'semanal' ? 'Salario semanal programado' : 'Salario quincenal programado';
+          html += `
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-emerald-700">Próximo salario</span>
+                <p class="text-sm font-semibold text-slate-900 truncate">${freqLabel}</p>
+              </div>
+              <span class="text-sm font-bold text-emerald-600 shrink-0">+${formatMoney(state.salary.amount)}</span>
+            </div>
+          `;
+        }
+        selIncomes.forEach((i) => {
+          html += `
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-emerald-700">${escapeHtml(i.category)}</span>
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(i.concept)}</p>
+              </div>
+              <span class="text-sm font-bold text-emerald-600 shrink-0">+${formatMoney(i.amount)}</span>
+            </div>
+          `;
+        });
         selExpenses.forEach((e) => {
           html += `
             <div class="p-3 rounded-xl bg-rose-50/60 border border-rose-100 flex items-center justify-between gap-2">
@@ -1759,14 +1864,31 @@
         const initialMoney = Number(state.initialBalance) || 0;
         const totalIncomes = state.incomes.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
         document.getElementById('inputInitialBalance').value = initialMoney;
+        const salAmt = Number(state.salary && state.salary.amount) || 0;
+        const salFreq = (state.salary && state.salary.frequency) || 'quincenal';
+        document.getElementById('inputSalaryAmount').value = salAmt;
+        document.getElementById('selectSalaryFrequency').value = salFreq;
+        document.getElementById('inputSalaryDate').value = (state.salary && state.salary.nextDate) || todayISO();
+        const monthlyEst = salFreq === 'semanal' ? salAmt * 4 : salAmt * 2;
+        document.getElementById('salaryMonthlyEstimate').textContent = `${formatMoney(monthlyEst)} (${salFreq === 'semanal' ? '4 pagos/mes' : '2 quincenas/mes'})`;
         document.getElementById('incomeTotalAdded').textContent = formatMoney(totalIncomes);
         document.getElementById('incomeCountLabel').textContent = `${state.incomes.length} ingresos registrados`;
         document.getElementById('incomeTotalAvailable').textContent = formatMoney(initialMoney + totalIncomes);
+
+        document.querySelectorAll('.income-type-filter-btn').forEach((btn) => {
+          const active = btn.dataset.incomeTypeFilter === state.incomeTypeFilter;
+          btn.className = active
+            ? 'income-type-filter-btn px-3 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer bg-slate-900 text-white'
+            : 'income-type-filter-btn px-3 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer bg-white border border-slate-200 text-slate-600 hover:bg-slate-100';
+        });
 
         const search = document.getElementById('filterIncomeSearch').value.trim().toLowerCase();
         const cat = document.getElementById('filterIncomeCategory').value;
         const filtered = state.incomes
           .filter((i) => {
+            const isNonRec = i.nonRecurring !== undefined ? i.nonRecurring : i.category !== 'Sueldo';
+            if (state.incomeTypeFilter === 'non_recurring' && !isNonRec) return false;
+            if (state.incomeTypeFilter === 'salary' && isNonRec) return false;
             if (cat !== 'all' && i.category !== cat) return false;
             if (search && !i.concept.toLowerCase().includes(search)) return false;
             return true;
@@ -1834,14 +1956,16 @@
       }
 
       // ==================== MODALS & FORMS ====================
-      function openNewIncomeModal(editId) {
+      function openNewIncomeModal(editId, presetNonRecurring = false) {
         const existing = editId ? state.incomes.find((i) => i.id === editId) : null;
-        const cats = ['Sueldo', 'Freelance', 'Negocio', 'Beca / Apoyo', 'Reembolso', 'Otros'];
+        const cats = presetNonRecurring
+          ? ['Freelance', 'Negocio', 'Beca / Apoyo', 'Reembolso', 'Otros']
+          : ['Sueldo', 'Freelance', 'Negocio', 'Beca / Apoyo', 'Reembolso', 'Otros'];
         const pays = ['Transferencia', 'Débito', 'Efectivo', 'Crédito'];
         openModal(`
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Ingreso' : 'Registrar Ingreso'}</h3>
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Ingreso' : presetNonRecurring ? 'Registrar Ingreso No Recurrente' : 'Registrar Ingreso'}</h3>
               <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="formNewIncome" class="space-y-4">
@@ -1898,7 +2022,8 @@
               amount: parseFloat(fd.get('amount')) || 0,
               date: fd.get('date'),
               category: fd.get('category'),
-              payment: fd.get('payment')
+              payment: fd.get('payment'),
+              nonRecurring: presetNonRecurring || fd.get('category') !== 'Sueldo'
             });
           }
           saveState();
@@ -2535,6 +2660,8 @@
             serviceFilter: 'all',
             sharedFilter: 'all',
             initialBalance: 0,
+            incomeTypeFilter: 'all',
+            salary: { amount: 0, frequency: 'quincenal', nextDate: todayISO() },
             incomes: [],
             savings: [],
             expenses: [],
@@ -2704,6 +2831,13 @@
           showToast('Registro de mantenimiento eliminado');
           return;
         }
+        const incFilter = e.target.closest('[data-income-type-filter]');
+        if (incFilter) {
+          state.incomeTypeFilter = incFilter.dataset.incomeTypeFilter;
+          saveState();
+          renderIngresos();
+          return;
+        }
         const vehFilter = e.target.closest('[data-vehicle-filter]');
         if (vehFilter) {
           state.vehicleFilter = vehFilter.dataset.vehicleFilter;
@@ -2717,6 +2851,50 @@
       document.getElementById('quickAddIncome').addEventListener('click', () => openNewIncomeModal());
       document.getElementById('filterIncomeSearch').addEventListener('input', renderIngresos);
       document.getElementById('filterIncomeCategory').addEventListener('change', renderIngresos);
+      document.getElementById('inputSalaryAmount').addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val) && val >= 0) {
+          state.salary.amount = val;
+          saveState();
+          renderIngresos();
+          showToast('Monto de salario actualizado');
+        }
+      });
+      document.getElementById('selectSalaryFrequency').addEventListener('change', (e) => {
+        state.salary.frequency = e.target.value;
+        saveState();
+        renderIngresos();
+        showToast(`Frecuencia de salario: ${e.target.value}`);
+      });
+      document.getElementById('inputSalaryDate').addEventListener('change', (e) => {
+        state.salary.nextDate = e.target.value || todayISO();
+        saveState();
+        renderAll();
+        showToast('Fecha de salario marcada en el calendario');
+      });
+      document.getElementById('btnRegisterSalaryNow').addEventListener('click', () => {
+        const amt = Number(state.salary && state.salary.amount) || 0;
+        const freq = (state.salary && state.salary.frequency) || 'quincenal';
+        const payDate = (state.salary && state.salary.nextDate) || todayISO();
+        if (amt <= 0) {
+          showToast('Ingresa primero el monto de tu salario', 'error');
+          return;
+        }
+        state.incomes.push({
+          id: uid('inc'),
+          date: payDate,
+          concept: freq === 'semanal' ? 'Salario semanal' : 'Salario quincenal',
+          category: 'Sueldo',
+          payment: 'Transferencia',
+          amount: amt,
+          nonRecurring: false
+        });
+        saveState();
+        renderAll();
+        showToast(`${freq === 'semanal' ? 'Salario semanal' : 'Salario quincenal'} registrado (${formatMoney(amt)})`);
+      });
+      document.getElementById('btnNewNonRecurringIncome').addEventListener('click', () => openNewIncomeModal(null, true));
+
       document.getElementById('inputInitialBalance').addEventListener('change', (e) => {
         const val = parseFloat(e.target.value);
         if (!isNaN(val) && val >= 0) {
