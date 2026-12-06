@@ -147,6 +147,10 @@
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
           Calendario
         </button>
+        <button data-tab="prestamos" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="coins" class="w-4 h-4"></i>
+          Préstamos
+        </button>
         <button data-tab="vehiculo" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition cursor-pointer">
           <i data-lucide="car" class="w-4 h-4"></i>
           Vehículo
@@ -185,6 +189,9 @@
           </button>
           <button id="quickAddShared" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
             <i data-lucide="plus" class="w-4 h-4"></i> Compartido
+          </button>
+          <button id="quickAddLoan" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i> Préstamo
           </button>
         </div>
       </div>
@@ -658,6 +665,48 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: PRÉSTAMOS ==================== -->
+    <section id="tab-prestamos" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Control de Préstamos</h2>
+          <p class="text-sm text-slate-500">Administra préstamos pedidos o otorgados, registra abonos y márcalos en tu calendario</p>
+        </div>
+        <button id="btnNewLoan" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm transition cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Préstamo
+        </button>
+      </div>
+
+      <!-- Loans KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">Por Pagar (Préstamos pedidos)</p>
+          <p id="loansOwedTotal" class="mt-2 text-2xl font-extrabold text-rose-600">$0.00</p>
+          <p id="loansOwedCount" class="mt-1 text-xs text-slate-500">0 préstamos activos</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Por Cobrar (Préstamos otorgados)</p>
+          <p id="loansReceivableTotal" class="mt-2 text-2xl font-extrabold text-emerald-600">$0.00</p>
+          <p id="loansReceivableCount" class="mt-1 text-xs text-slate-500">0 préstamos activos</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-violet-600">Total Abonado / Recuperado</p>
+          <p id="loansPaidTotal" class="mt-2 text-2xl font-extrabold text-slate-900">$0.00</p>
+          <p class="mt-1 text-xs text-slate-500">Acumulado en pagos</p>
+        </div>
+      </div>
+
+      <!-- Filter -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-loan-filter="all" type="button" class="loan-filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer">Todos</button>
+        <button data-loan-filter="pending" type="button" class="loan-filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer">Pendientes</button>
+        <button data-loan-filter="settled" type="button" class="loan-filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer">Liquidados</button>
+      </div>
+
+      <!-- Loans Grid -->
+      <div id="loansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
     <!-- ==================== TAB: CALENDARIO ==================== -->
     <section id="tab-calendario" class="tab-panel hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -701,6 +750,7 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Ingreso / Salario</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Gasto</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Servicio</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Préstamo</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Anotación</span>
           </div>
         </div>
@@ -905,6 +955,10 @@
           <i data-lucide="calendar-days" class="w-5 h-5 text-sky-600"></i>
           <span>Calendario</span>
         </button>
+        <button data-tab="prestamos" type="button" class="mobile-drawer-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="coins" class="w-5 h-5 text-violet-600"></i>
+          <span>Préstamos</span>
+        </button>
         <button data-tab="vehiculo" type="button" class="mobile-drawer-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="car" class="w-5 h-5 text-amber-600"></i>
           <span>Vehículo</span>
@@ -1011,6 +1065,11 @@
           { id: 'cal_1', date: '2026-12-10', title: 'Pago de internet fibra óptica', amount: 599, type: 'recordatorio' },
           { id: 'cal_2', date: '2026-12-15', title: 'Apartar quincena para ahorro', amount: 2500, type: 'recordatorio' }
         ],
+        loanFilter: 'all',
+        loans: [
+          { id: 'loan_1', name: 'Préstamo Banco', type: 'pedido', totalAmount: 15000, paidAmount: 5000, installmentAmount: 1500, dueDate: '2026-12-15', frequency: 'Mensual', notes: 'Pago mensual sin intereses', settled: false },
+          { id: 'loan_2', name: 'Préstamo a Luis', type: 'otorgado', totalAmount: 3000, paidAmount: 1000, installmentAmount: 1000, dueDate: '2026-12-18', frequency: 'Quincenal (14 días)', notes: 'Me paga cada catorcena', settled: false }
+        ],
         vehicleFilter: 'all',
         vehicle: {
           name: 'Toyota Prius',
@@ -1063,6 +1122,8 @@
       if (!Array.isArray(state.calendarNotes)) state.calendarNotes = [];
       if (!state.vehicle) state.vehicle = { name: 'Mi Vehículo', year: '2020', mileage: 0, nextServiceMileage: 5000 };
       if (!Array.isArray(state.maintenance)) state.maintenance = [];
+      if (!Array.isArray(state.loans)) state.loans = [];
+      if (!state.loanFilter) state.loanFilter = 'all';
       if (!state.vehicleFilter) state.vehicleFilter = 'all';
 
       let categoriesChart = null;
@@ -1088,6 +1149,24 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function loanMatchesDate(loan, year, month0, day, dateStr) {
+        if (!loan || loan.settled || !loan.dueDate) return false;
+        const parts = loan.dueDate.split('-');
+        if (parts.length !== 3) return false;
+        if (loan.frequency === 'Pago único') return loan.dueDate === dateStr;
+        const start = new Date(loan.dueDate + 'T00:00:00');
+        const target = new Date(dateStr + 'T00:00:00');
+        const diffDays = Math.round((target - start) / 86400000);
+        if (diffDays < 0) return false;
+        if (loan.frequency === 'Semanal') return diffDays % 7 === 0;
+        if (loan.frequency === 'Quincenal (14 días)') return diffDays % 14 === 0;
+        const lYear = parseInt(parts[0], 10);
+        const lMonth0 = parseInt(parts[1], 10) - 1;
+        const lDay = parseInt(parts[2], 10);
+        const diffMonths = (year - lYear) * 12 + (month0 - lMonth0);
+        return diffMonths >= 0 && lDay === day;
       }
 
       function salaryMatchesDate(sal, dateStr) {
@@ -1117,6 +1196,13 @@
           }
         }
         return Number(srv.dueDay) === day;
+      }
+
+      function getMonthlyServiceCost(srv) {
+        const amt = Number(srv && srv.amount) || 0;
+        if (srv && srv.frequency === 'Bimestral') return amt / 2;
+        if (srv && srv.frequency === 'Anual') return amt / 12;
+        return amt;
       }
 
       function getServiceDueLabel(srv) {
@@ -1232,7 +1318,7 @@
 
         const totalSaved = state.savings.reduce((acc, g) => acc + (Number(g.current) || 0), 0);
         const totalExpenses = state.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-        const totalServices = state.services.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+        const totalServices = state.services.reduce((acc, s) => acc + getMonthlyServiceCost(s), 0);
         const totalMaintenanceDone = state.maintenance.filter((m) => m.done).reduce((acc, m) => acc + (Number(m.cost) || 0), 0);
         const totalOut = totalExpenses + totalServices + totalMaintenanceDone;
 
@@ -1504,11 +1590,12 @@
       }
 
       function renderServicios() {
-        const total = state.services.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+        const monthlyEstimated = state.services.reduce((acc, s) => acc + getMonthlyServiceCost(s), 0);
+        const totalBills = state.services.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
         const paid = state.services.filter((s) => s.paid).reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
-        const pending = total - paid;
+        const pending = totalBills - paid;
 
-        document.getElementById('servicesTotalAmount').textContent = formatMoney(total);
+        document.getElementById('servicesTotalAmount').textContent = formatMoney(monthlyEstimated);
         document.getElementById('servicesPaidAmount').textContent = formatMoney(paid);
         document.getElementById('servicesPendingAmount').textContent = formatMoney(pending);
 
@@ -1554,7 +1641,10 @@
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-              <span class="text-lg font-extrabold text-slate-900">${formatMoney(s.amount)}</span>
+              <div>
+                <span class="text-lg font-extrabold text-slate-900">${formatMoney(s.amount)}</span>
+                ${s.frequency !== 'Mensual' ? `<span class="block text-[11px] text-slate-500">${formatMoney(getMonthlyServiceCost(s))}/mes</span>` : ''}
+              </div>
               <button type="button" data-toggle-service="${s.id}" class="px-3.5 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
                 s.paid
                   ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -1693,6 +1783,7 @@
           );
           const hasScheduledSalary = dayScheduledSalaries.length > 0;
           const dayServices = state.services.filter((srv) => serviceMatchesDate(srv, year, month, day));
+          const dayLoans = state.loans.filter((ln) => loanMatchesDate(ln, year, month, day, dateStr));
           const dayNotes = state.calendarNotes.filter((n) => n.date === dateStr);
 
           const isSelected = dateStr === calSelectedDate;
@@ -1717,11 +1808,12 @@
                   ${(dayIncomes.length || hasScheduledSalary) ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
                   ${dayExpenses.length ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' : ''}
                   ${dayServices.length ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}
+                  ${dayLoans.length ? '<span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>' : ''}
                   ${dayNotes.length ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>' : ''}
                 </div>
               </div>
               <div class="w-full truncate">
-                ${dayIncomeTotal > 0 ? `<span class="text-[10px] font-semibold text-emerald-600">+${formatMoney(dayIncomeTotal)}</span>` : dayTotal > 0 ? `<span class="text-[10px] font-semibold text-rose-600">-${formatMoney(dayTotal)}</span>` : dayServices.length ? `<span class="text-[10px] font-medium text-amber-600">${dayServices.length} serv.</span>` : ''}
+                ${dayIncomeTotal > 0 ? `<span class="text-[10px] font-semibold text-emerald-600">+${formatMoney(dayIncomeTotal)}</span>` : dayTotal > 0 ? `<span class="text-[10px] font-semibold text-rose-600">-${formatMoney(dayTotal)}</span>` : dayServices.length ? `<span class="text-[10px] font-medium text-amber-600">${dayServices.length} serv.</span>` : dayLoans.length ? `<span class="text-[10px] font-medium text-violet-600">${dayLoans.length} prést.</span>` : ''}
               </div>
             </button>
           `;
@@ -1740,10 +1832,11 @@
         );
         const selExpenses = state.expenses.filter((e) => e.date === calSelectedDate);
         const selServices = state.services.filter((srv) => serviceMatchesDate(srv, selYear, selMonth0, selectedDayNum));
+        const selLoans = state.loans.filter((ln) => loanMatchesDate(ln, selYear, selMonth0, selectedDayNum, calSelectedDate));
         const selNotes = state.calendarNotes.filter((n) => n.date === calSelectedDate);
 
         const listEl = document.getElementById('calSelectedDayList');
-        if (!selIncomes.length && !selScheduledSalaries.length && !selExpenses.length && !selServices.length && !selNotes.length) {
+        if (!selIncomes.length && !selScheduledSalaries.length && !selExpenses.length && !selServices.length && !selLoans.length && !selNotes.length) {
           listEl.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">Sin movimientos o anotaciones en esta fecha.</p>';
           return;
         }
@@ -1794,6 +1887,20 @@
             </div>
           `;
         });
+        selLoans.forEach((ln) => {
+          const isOwed = ln.type === 'pedido';
+          const rem = Math.max(0, (Number(ln.totalAmount) || 0) - (Number(ln.paidAmount) || 0));
+          const cuota = Number(ln.installmentAmount) > 0 ? Math.min(rem, Number(ln.installmentAmount)) : rem;
+          html += `
+            <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-violet-700">${isOwed ? 'Pago de préstamo' : 'Cobro de préstamo'}</span>
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(ln.name)}</p>
+              </div>
+              <span class="text-sm font-bold text-violet-700 shrink-0">${formatMoney(cuota)}</span>
+            </div>
+          `;
+        });
         selNotes.forEach((n) => {
           html += `
             <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between gap-2">
@@ -1811,6 +1918,106 @@
           `;
         });
         listEl.innerHTML = html;
+      }
+
+      function renderPrestamos() {
+        const owedActive = state.loans.filter((l) => !l.settled && l.type === 'pedido');
+        const recActive = state.loans.filter((l) => !l.settled && l.type === 'otorgado');
+
+        const owedSum = owedActive.reduce((a, l) => a + Math.max(0, (Number(l.totalAmount) || 0) - (Number(l.paidAmount) || 0)), 0);
+        const recSum = recActive.reduce((a, l) => a + Math.max(0, (Number(l.totalAmount) || 0) - (Number(l.paidAmount) || 0)), 0);
+        const paidSum = state.loans.reduce((a, l) => a + (Number(l.paidAmount) || 0), 0);
+
+        document.getElementById('loansOwedTotal').textContent = formatMoney(owedSum);
+        document.getElementById('loansOwedCount').textContent = `${owedActive.length} préstamos activos`;
+        document.getElementById('loansReceivableTotal').textContent = formatMoney(recSum);
+        document.getElementById('loansReceivableCount').textContent = `${recActive.length} préstamos activos`;
+        document.getElementById('loansPaidTotal').textContent = formatMoney(paidSum);
+
+        document.querySelectorAll('.loan-filter-btn').forEach((btn) => {
+          const active = btn.dataset.loanFilter === state.loanFilter;
+          btn.className = active
+            ? 'loan-filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer bg-slate-900 text-white'
+            : 'loan-filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-full transition cursor-pointer bg-white border border-slate-200 text-slate-600 hover:bg-slate-100';
+        });
+
+        const filtered = state.loans
+          .filter((l) => {
+            if (state.loanFilter === 'pending') return !l.settled;
+            if (state.loanFilter === 'settled') return l.settled;
+            return true;
+          })
+          .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+        const grid = document.getElementById('loansGrid');
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400">No hay préstamos en esta vista.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map((l) => {
+          const total = Number(l.totalAmount) || 0;
+          const paid = Number(l.paidAmount) || 0;
+          const remaining = Math.max(0, total - paid);
+          const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+          const isOwed = l.type === 'pedido';
+          return `
+            <div class="bg-white rounded-2xl border ${l.settled ? 'border-emerald-200 opacity-80' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${isOwed ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                        ${isOwed ? 'Debo (Pedido)' : 'Me deben (Otorgado)'}
+                      </span>
+                      <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${l.settled ? 'bg-slate-200 text-slate-600' : 'bg-violet-100 text-violet-700'}">
+                        ${l.settled ? 'Liquidado' : 'Pendiente'}
+                      </span>
+                    </div>
+                    <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(l.name)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Próx. pago: ${escapeHtml(l.dueDate || '-')} · ${escapeHtml(l.frequency || 'Mensual')}</p>
+                    ${l.notes ? `<p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2 rounded-lg">${escapeHtml(l.notes)}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-edit-loan="${l.id}" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Editar préstamo">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-delete-loan="${l.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar préstamo">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <div class="flex items-baseline justify-between text-sm">
+                    <span class="font-bold text-slate-900">Pagado: ${formatMoney(paid)}</span>
+                    <span class="text-xs text-slate-500">de ${formatMoney(total)}</span>
+                  </div>
+                  <div class="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-violet-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                  <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+                    <span>${pct}% completado</span>
+                    <span>Restan ${formatMoney(remaining)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                ${!l.settled ? `
+                  <button type="button" data-pay-loan="${l.id}" class="flex-1 px-3 py-2 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl transition cursor-pointer">
+                    Abonar
+                  </button>
+                ` : ''}
+                <button type="button" data-toggle-loan="${l.id}" class="flex-1 px-3 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
+                  l.settled ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                }">
+                  ${l.settled ? 'Reabrir' : 'Marcar liquidado'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       function renderVehiculo() {
@@ -2004,6 +2211,7 @@
         renderGastos();
         renderServicios();
         renderCompartidos();
+        renderPrestamos();
         renderCalendario();
         renderVehiculo();
         renderAjustes();
@@ -2283,7 +2491,7 @@
 
       function openNewServiceModal(editId) {
         const existing = editId ? state.services.find((srv) => srv.id === editId) : null;
-        const cats = ['Vivienda', 'Energía', 'Agua', 'Conectividad', 'Telefonía', 'Suscripciones'];
+        const cats = ['Vivienda', 'Energía', 'Agua', 'Conectividad', 'Telefonía', 'Suscripciones', 'Familia'];
         const freqs = ['Mensual', 'Bimestral', 'Anual'];
         const defaultDueDate = existing && existing.dueDate
           ? existing.dueDate
@@ -2681,6 +2889,143 @@
         });
       }
 
+      function openNewLoanModal(editId) {
+        const existing = editId ? state.loans.find((l) => l.id === editId) : null;
+        const freqs = ['Mensual', 'Quincenal (14 días)', 'Semanal', 'Pago único'];
+        openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Préstamo' : 'Nuevo Préstamo'}</h3>
+              <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="formNewLoan" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Concepto / Persona / Institución</label>
+                <input name="name" type="text" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="Ej. Préstamo banco, Préstamo a Juan" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo</label>
+                  <select name="type" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    <option value="pedido" ${!existing || existing.type === 'pedido' ? 'selected' : ''}>Pedido (Yo debo)</option>
+                    <option value="otorgado" ${existing && existing.type === 'otorgado' ? 'selected' : ''}>Otorgado (Me deben)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Monto total</label>
+                  <input name="totalAmount" type="number" min="1" step="0.01" required value="${existing ? existing.totalAmount : ''}" placeholder="10000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Ya pagado / abonado</label>
+                  <input name="paidAmount" type="number" min="0" step="0.01" value="${existing ? existing.paidAmount : 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Cuota / abono sugerido</label>
+                  <input name="installmentAmount" type="number" min="0" step="0.01" value="${existing ? (existing.installmentAmount || 0) : ''}" placeholder="1000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de pago (calendario)</label>
+                  <input name="dueDate" type="date" value="${existing && existing.dueDate ? escapeHtml(existing.dueDate) : todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Frecuencia</label>
+                  <select name="frequency" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    ${freqs.map((fr) => `<option value="${fr}" ${existing && existing.frequency === fr ? 'selected' : ''}>${fr}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Notas (opcional)</label>
+                <input name="notes" type="text" value="${existing ? escapeHtml(existing.notes || '') : ''}" placeholder="Ej. Sin intereses, transferir a..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl cursor-pointer">${existing ? 'Guardar Cambios' : 'Guardar Préstamo'}</button>
+              </div>
+            </form>
+          </div>
+        `);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('formNewLoan').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const total = parseFloat(fd.get('totalAmount')) || 0;
+          const paid = parseFloat(fd.get('paidAmount')) || 0;
+          if (existing) {
+            existing.name = fd.get('name').trim();
+            existing.type = fd.get('type');
+            existing.totalAmount = total;
+            existing.paidAmount = paid;
+            existing.installmentAmount = parseFloat(fd.get('installmentAmount')) || 0;
+            existing.dueDate = fd.get('dueDate');
+            existing.frequency = fd.get('frequency');
+            existing.notes = fd.get('notes').trim();
+            existing.settled = paid >= total;
+          } else {
+            state.loans.push({
+              id: uid('loan'),
+              name: fd.get('name').trim(),
+              type: fd.get('type'),
+              totalAmount: total,
+              paidAmount: paid,
+              installmentAmount: parseFloat(fd.get('installmentAmount')) || 0,
+              dueDate: fd.get('dueDate'),
+              frequency: fd.get('frequency'),
+              notes: fd.get('notes').trim(),
+              settled: paid >= total
+            });
+          }
+          saveState();
+          renderAll();
+          closeModal();
+          showToast(existing ? 'Préstamo actualizado' : 'Préstamo registrado y agregado al calendario');
+        });
+      }
+
+      function openPayLoanModal(loanId) {
+        const loan = state.loans.find((l) => l.id === loanId);
+        if (!loan) return;
+        const remaining = Math.max(0, (Number(loan.totalAmount) || 0) - (Number(loan.paidAmount) || 0));
+        const suggested = Number(loan.installmentAmount) > 0 ? Math.min(remaining, Number(loan.installmentAmount)) : remaining;
+        openModal(`
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-slate-900">Registrar Abono — ${escapeHtml(loan.name)}</h3>
+              <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="formPayLoan" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Monto del abono (Restan ${formatMoney(remaining)})</label>
+                <input name="amount" type="number" min="0.01" max="${remaining}" step="0.01" value="${suggested}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl cursor-pointer">Confirmar Abono</button>
+              </div>
+            </form>
+          </div>
+        `);
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+        document.getElementById('formPayLoan').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amt = parseFloat(new FormData(e.target).get('amount')) || 0;
+          loan.paidAmount = Math.min(Number(loan.totalAmount) || 0, (Number(loan.paidAmount) || 0) + amt);
+          if (loan.paidAmount >= (Number(loan.totalAmount) || 0)) {
+            loan.settled = true;
+          }
+          saveState();
+          renderAll();
+          closeModal();
+          showToast(loan.settled ? '¡Préstamo liquidado por completo!' : `Abono de ${formatMoney(amt)} registrado`);
+        });
+      }
+
       function openDataOptionsModal() {
         openModal(`
           <div class="p-6 space-y-4">
@@ -2723,6 +3068,8 @@
             services: [],
             shared: [],
             calendarNotes: [],
+            loanFilter: 'all',
+            loans: [],
             vehicleFilter: 'all',
             vehicle: { name: 'Mi Vehículo', year: '2020', mileage: 0, nextServiceMileage: 5000 },
             maintenance: []
@@ -2935,6 +3282,45 @@
           renderIngresos();
           return;
         }
+        const editLoan = e.target.closest('[data-edit-loan]');
+        if (editLoan) {
+          openNewLoanModal(editLoan.dataset.editLoan);
+          return;
+        }
+        const delLoan = e.target.closest('[data-delete-loan]');
+        if (delLoan) {
+          state.loans = state.loans.filter((l) => l.id !== delLoan.dataset.deleteLoan);
+          saveState();
+          renderAll();
+          showToast('Préstamo eliminado');
+          return;
+        }
+        const payLoan = e.target.closest('[data-pay-loan]');
+        if (payLoan) {
+          openPayLoanModal(payLoan.dataset.payLoan);
+          return;
+        }
+        const togLoan = e.target.closest('[data-toggle-loan]');
+        if (togLoan) {
+          const loan = state.loans.find((l) => l.id === togLoan.dataset.toggleLoan);
+          if (loan) {
+            loan.settled = !loan.settled;
+            if (loan.settled && loan.paidAmount < loan.totalAmount) {
+              loan.paidAmount = loan.totalAmount;
+            }
+            saveState();
+            renderAll();
+            showToast(loan.settled ? 'Préstamo marcado como liquidado' : 'Préstamo reabierto');
+          }
+          return;
+        }
+        const loanFilter = e.target.closest('[data-loan-filter]');
+        if (loanFilter) {
+          state.loanFilter = loanFilter.dataset.loanFilter;
+          saveState();
+          renderPrestamos();
+          return;
+        }
         const vehFilter = e.target.closest('[data-vehicle-filter]');
         if (vehFilter) {
           state.vehicleFilter = vehFilter.dataset.vehicleFilter;
@@ -3014,6 +3400,8 @@
 
       document.getElementById('btnNewShared').addEventListener('click', () => openNewSharedModal());
       document.getElementById('quickAddShared').addEventListener('click', () => openNewSharedModal());
+      document.getElementById('quickAddLoan').addEventListener('click', () => openNewLoanModal());
+      document.getElementById('btnNewLoan').addEventListener('click', () => openNewLoanModal());
 
       document.getElementById('btnOpenResetModal').addEventListener('click', openDataOptionsModal);
 
