@@ -87,6 +87,9 @@
       color: #f8fafc !important;
       border-color: #334155 !important;
     }
+    html.dark input[type="date"] {
+      color-scheme: dark;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
@@ -1184,6 +1187,15 @@
         if (srv.dueDate) {
           const parts = srv.dueDate.split('-');
           if (parts.length === 3) {
+            if (srv.frequency === 'Quincenal (14 días)') {
+              const mm = String(month0 + 1).padStart(2, '0');
+              const dd = String(day).padStart(2, '0');
+              const targetStr = `${year}-${mm}-${dd}`;
+              const start = new Date(srv.dueDate + 'T00:00:00');
+              const target = new Date(targetStr + 'T00:00:00');
+              const diffDays = Math.round((target - start) / 86400000);
+              return diffDays >= 0 && diffDays % 14 === 0;
+            }
             const sYear = parseInt(parts[0], 10);
             const sMonth0 = parseInt(parts[1], 10) - 1;
             const sDay = parseInt(parts[2], 10);
@@ -1200,6 +1212,7 @@
 
       function getMonthlyServiceCost(srv) {
         const amt = Number(srv && srv.amount) || 0;
+        if (srv && srv.frequency === 'Quincenal (14 días)') return amt * 2;
         if (srv && srv.frequency === 'Bimestral') return amt / 2;
         if (srv && srv.frequency === 'Anual') return amt / 12;
         return amt;
@@ -2492,7 +2505,7 @@
       function openNewServiceModal(editId) {
         const existing = editId ? state.services.find((srv) => srv.id === editId) : null;
         const cats = ['Vivienda', 'Energía', 'Agua', 'Conectividad', 'Telefonía', 'Suscripciones', 'Familia'];
-        const freqs = ['Mensual', 'Bimestral', 'Anual'];
+        const freqs = ['Mensual', 'Quincenal (14 días)', 'Bimestral', 'Anual'];
         const defaultDueDate = existing && existing.dueDate
           ? existing.dueDate
           : existing && existing.dueDay
@@ -2929,7 +2942,12 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de pago (calendario)</label>
-                  <input name="dueDate" type="date" value="${existing && existing.dueDate ? escapeHtml(existing.dueDate) : todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                  <div class="flex items-center gap-1.5">
+                    <input id="loanDueDateInput" name="dueDate" type="date" value="${existing && existing.dueDate ? escapeHtml(existing.dueDate) : todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                    <button id="btnToggleLoanMiniCal" type="button" class="p-2 text-violet-600 bg-violet-50 hover:bg-violet-100 rounded-xl border border-violet-200 transition cursor-pointer shrink-0" title="Elegir en calendario">
+                      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Frecuencia</label>
@@ -2937,6 +2955,17 @@
                     ${freqs.map((fr) => `<option value="${fr}" ${existing && existing.frequency === fr ? 'selected' : ''}>${fr}</option>`).join('')}
                   </select>
                 </div>
+              </div>
+              <div id="loanMiniCalContainer" class="hidden p-3 rounded-xl border border-violet-200 bg-slate-50 space-y-2">
+                <div class="flex items-center justify-between">
+                  <button id="loanCalPrev" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-600 cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                  <span id="loanCalTitle" class="text-xs font-bold text-slate-800 capitalize"></span>
+                  <button id="loanCalNext" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-600 cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400">
+                  <div>D</div><div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div>
+                </div>
+                <div id="loanCalDays" class="grid grid-cols-7 gap-1"></div>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Notas (opcional)</label>
@@ -2951,6 +2980,55 @@
         `);
         document.getElementById('closeModalBtn').addEventListener('click', closeModal);
         document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+        const loanDateInput = document.getElementById('loanDueDateInput');
+        const miniCalBox = document.getElementById('loanMiniCalContainer');
+        let miniCalView = new Date((loanDateInput.value || todayISO()) + 'T00:00:00');
+        miniCalView = new Date(miniCalView.getFullYear(), miniCalView.getMonth(), 1);
+
+        function renderLoanMiniCal() {
+          const y = miniCalView.getFullYear();
+          const m = miniCalView.getMonth();
+          const mNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+          document.getElementById('loanCalTitle').textContent = `${mNames[m]} ${y}`;
+          const firstDay = new Date(y, m, 1).getDay();
+          const daysInMonth = new Date(y, m + 1, 0).getDate();
+          const daysEl = document.getElementById('loanCalDays');
+          let html = '';
+          for (let i = 0; i < firstDay; i++) html += '<div></div>';
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const active = ds === loanDateInput.value;
+            html += `<button type="button" data-pick-loan-date="${ds}" class="py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
+              active ? 'bg-violet-600 text-white' : 'hover:bg-violet-100 text-slate-700'
+            }">${d}</button>`;
+          }
+          daysEl.innerHTML = html;
+        }
+
+        document.getElementById('btnToggleLoanMiniCal').addEventListener('click', () => {
+          miniCalBox.classList.toggle('hidden');
+          if (!miniCalBox.classList.contains('hidden')) {
+            renderLoanMiniCal();
+          }
+        });
+        document.getElementById('loanCalPrev').addEventListener('click', () => {
+          miniCalView = new Date(miniCalView.getFullYear(), miniCalView.getMonth() - 1, 1);
+          renderLoanMiniCal();
+        });
+        document.getElementById('loanCalNext').addEventListener('click', () => {
+          miniCalView = new Date(miniCalView.getFullYear(), miniCalView.getMonth() + 1, 1);
+          renderLoanMiniCal();
+        });
+        document.getElementById('loanCalDays').addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-pick-loan-date]');
+          if (btn) {
+            loanDateInput.value = btn.dataset.pickLoanDate;
+            renderLoanMiniCal();
+            miniCalBox.classList.add('hidden');
+          }
+        });
+
         document.getElementById('formNewLoan').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
