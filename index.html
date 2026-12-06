@@ -154,6 +154,10 @@
           <i data-lucide="coins" class="w-4 h-4"></i>
           Préstamos
         </button>
+        <button data-tab="estimaciones" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition cursor-pointer">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+          Estimaciones
+        </button>
         <button data-tab="vehiculo" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition cursor-pointer">
           <i data-lucide="car" class="w-4 h-4"></i>
           Vehículo
@@ -294,6 +298,38 @@
           <div class="relative h-72">
             <canvas id="chartOverview"></canvas>
           </div>
+        </div>
+      </div>
+
+      <!-- Resumen de Estimaciones (Proyección a Futuro) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Resumen de Estimaciones (Próximos <span id="resumenProjHorizon">6</span> meses)</h3>
+            <p class="text-xs text-slate-500">Proyección de ingresos por salarios vs. gastos, servicios y préstamos</p>
+          </div>
+          <button type="button" data-goto="estimaciones" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition cursor-pointer">
+            Ver estimaciones detalladas
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="text-xs text-slate-500 block">Ingresos Proyectados</span>
+            <span id="resumenProjIn" class="text-lg font-extrabold text-emerald-600">$0.00</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="text-xs text-slate-500 block">Gastos Proyectados</span>
+            <span id="resumenProjOut" class="text-lg font-extrabold text-rose-600">$0.00</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="text-xs text-slate-500 block">Balance Estimado Final</span>
+            <span id="resumenProjEnd" class="text-lg font-extrabold text-sky-600">$0.00</span>
+          </div>
+        </div>
+
+        <div class="relative h-72">
+          <canvas id="chartResumenProjections"></canvas>
         </div>
       </div>
 
@@ -783,6 +819,99 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: ESTIMACIONES ==================== -->
+    <section id="tab-estimaciones" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Estimaciones y Proyecciones</h2>
+          <p class="text-sm text-slate-500">Proyección mensual de tus ingresos, gastos, servicios y liquidación de préstamos</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="selectProjHorizon" class="text-xs font-semibold text-slate-600">Horizonte:</label>
+          <select id="selectProjHorizon" class="px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="3">3 meses</option>
+            <option value="6" selected>6 meses</option>
+            <option value="12">12 meses</option>
+            <option value="24">24 meses</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Simulation Adjustments -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Parámetros de Simulación Mensual</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label for="inputProjExtraIncome" class="block text-xs font-semibold text-slate-700 mb-1">Ingreso extra mensual esperado (opcional)</label>
+            <input id="inputProjExtraIncome" type="number" min="0" step="100" value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="inputProjMonthlyExpenses" class="block text-xs font-semibold text-slate-700 mb-1">Gasto personal mensual estimado</label>
+            <input id="inputProjMonthlyExpenses" type="number" min="0" step="100" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600">
+            <span class="block font-semibold text-slate-800">Base automática incluida:</span>
+            <span id="projBaseSummary">Salarios + Servicios + Préstamos activos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projections KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Ingresos Proyectados</p>
+          <p id="projTotalIn" class="mt-2 text-2xl font-extrabold text-emerald-600">$0.00</p>
+          <p id="projMonthlyInLabel" class="mt-1 text-xs text-slate-500">$0.00 / mes</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">Egresos Proyectados</p>
+          <p id="projTotalOut" class="mt-2 text-2xl font-extrabold text-rose-600">$0.00</p>
+          <p id="projMonthlyOutLabel" class="mt-1 text-xs text-slate-500">$0.00 / mes promedio</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Flujo Neto Mensual</p>
+          <p id="projAvgNet" class="mt-2 text-2xl font-extrabold text-slate-900">$0.00</p>
+          <p class="mt-1 text-xs text-slate-500">Diferencia promedio mensual</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">Balance al Final del Periodo</p>
+          <p id="projEndBalance" class="mt-2 text-2xl font-extrabold text-sky-600">$0.00</p>
+          <p class="mt-1 text-xs text-slate-500">Partiendo de tu balance actual</p>
+        </div>
+      </div>
+
+      <!-- Projection Chart -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900">Gráfica de Proyección Financiera</h3>
+          <p class="text-xs text-slate-500">Comparativa mensual de ingresos, egresos y evolución del balance acumulado</p>
+        </div>
+        <div class="relative h-72">
+          <canvas id="chartProjections"></canvas>
+        </div>
+      </div>
+
+      <!-- Month-by-month Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Mes</th>
+                <th class="py-3.5 px-4 text-right">Ingresos</th>
+                <th class="py-3.5 px-4 text-right">Gastos Pers.</th>
+                <th class="py-3.5 px-4 text-right">Servicios</th>
+                <th class="py-3.5 px-4 text-right">Préstamos</th>
+                <th class="py-3.5 px-4 text-right">Flujo Neto</th>
+                <th class="py-3.5 px-4 text-right">Balance Acum.</th>
+              </tr>
+            </thead>
+            <tbody id="projTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB: VEHÍCULO ==================== -->
     <section id="tab-vehiculo" class="tab-panel hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -971,6 +1100,10 @@
           <i data-lucide="coins" class="w-5 h-5 text-violet-600"></i>
           <span>Préstamos</span>
         </button>
+        <button data-tab="estimaciones" type="button" class="mobile-drawer-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="bar-chart-2" class="w-5 h-5 text-teal-600"></i>
+          <span>Estimaciones</span>
+        </button>
         <button data-tab="vehiculo" type="button" class="mobile-drawer-btn flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="car" class="w-5 h-5 text-amber-600"></i>
           <span>Vehículo</span>
@@ -1002,6 +1135,11 @@
         activeTab: 'resumen',
         autoBudget: true,
         monthlyBudget: 12000,
+        projections: {
+          horizon: 6,
+          extraIncome: 0,
+          monthlyExpensesOverride: null
+        },
         settings: {
           darkMode: false,
           currency: 'MXN',
@@ -1116,6 +1254,7 @@
 
       let state = loadState();
       if (typeof state.autoBudget !== 'boolean') state.autoBudget = true;
+      if (!state.projections) state.projections = { horizon: 6, extraIncome: 0, monthlyExpensesOverride: null };
       if (!state.settings) state.settings = { darkMode: false, currency: 'MXN', appTitle: 'Mi Control Financiero' };
       if (typeof state.initialBalance !== 'number') state.initialBalance = 0;
       if (!state.incomeTypeFilter) state.incomeTypeFilter = 'all';
@@ -1142,6 +1281,8 @@
 
       let categoriesChart = null;
       let overviewChart = null;
+      let resumenProjChart = null;
+      let fullProjChart = null;
       let calCurrentDate = new Date(2026, 11, 1);
       let calSelectedDate = todayISO();
 
@@ -1337,6 +1478,9 @@
         if (drawer) drawer.classList.add('hidden');
         if (tabName === 'resumen') {
           renderCharts();
+          renderProjectionCharts(computeProjections());
+        } else if (tabName === 'estimaciones') {
+          renderProjectionCharts(computeProjections());
         }
       }
 
@@ -2087,6 +2231,203 @@
         }).join('');
       }
 
+      function computeProjections() {
+        const horizon = parseInt((state.projections && state.projections.horizon) || 6, 10);
+        const extraIn = Number(state.projections && state.projections.extraIncome) || 0;
+
+        const salariesMonthly = state.salaries.reduce((acc, sal) => {
+          const amt = Number(sal.amount) || 0;
+          return acc + (sal.frequency === 'semanal' ? amt * 4 : sal.frequency === 'quincenal_15' ? amt * 2 : amt * 2);
+        }, 0);
+        const fallbackIncome = state.incomes.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+        const baseMonthlyIncome = (salariesMonthly > 0 ? salariesMonthly : fallbackIncome) + extraIn;
+
+        const currentExpensesSum = state.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+        const overrideExp = state.projections && state.projections.monthlyExpensesOverride;
+        const baseMonthlyExpenses = (overrideExp !== null && overrideExp !== undefined && overrideExp !== '')
+          ? Number(overrideExp) || 0
+          : currentExpensesSum;
+
+        const monthlyServices = state.services.reduce((acc, srv) => acc + getMonthlyServiceCost(srv), 0);
+
+        // Track remaining loan balances across projected months
+        const activeLoans = state.loans
+          .filter((l) => !l.settled && l.type === 'pedido')
+          .map((l) => ({
+            remaining: Math.max(0, (Number(l.totalAmount) || 0) - (Number(l.paidAmount) || 0)),
+            monthlyPay: (() => {
+              const rem = Math.max(0, (Number(l.totalAmount) || 0) - (Number(l.paidAmount) || 0));
+              const cuota = Number(l.installmentAmount) > 0 ? Math.min(rem, Number(l.installmentAmount)) : rem;
+              if (l.frequency === 'Semanal') return cuota * 4;
+              if (l.frequency === 'Quincenal (14 días)') return cuota * 2;
+              return cuota;
+            })()
+          }));
+
+        // Current General Balance starting point
+        const totalInNow = (Number(state.initialBalance) || 0) + state.incomes.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+        const totalOutNow = currentExpensesSum + state.services.reduce((acc, srv) => acc + (Number(srv.amount) || 0), 0) + state.maintenance.filter((m) => m.done).reduce((acc, m) => acc + (Number(m.cost) || 0), 0);
+        let runningBalance = totalInNow - totalOutNow;
+
+        const now = new Date();
+        const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        const rows = [];
+
+        for (let m = 1; m <= horizon; m++) {
+          const d = new Date(now.getFullYear(), now.getMonth() + m, 1);
+          const label = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+          let monthLoans = 0;
+          activeLoans.forEach((ln) => {
+            if (ln.remaining > 0) {
+              const pay = Math.min(ln.remaining, ln.monthlyPay);
+              monthLoans += pay;
+              ln.remaining -= pay;
+            }
+          });
+          const monthOut = baseMonthlyExpenses + monthlyServices + monthLoans;
+          const monthNet = baseMonthlyIncome - monthOut;
+          runningBalance += monthNet;
+          rows.push({
+            label,
+            income: baseMonthlyIncome,
+            expenses: baseMonthlyExpenses,
+            services: monthlyServices,
+            loans: monthLoans,
+            totalOut: monthOut,
+            net: monthNet,
+            balance: runningBalance
+          });
+        }
+
+        const totalIn = rows.reduce((a, r) => a + r.income, 0);
+        const totalOut = rows.reduce((a, r) => a + r.totalOut, 0);
+        const endBalance = rows.length ? rows[rows.length - 1].balance : runningBalance;
+        const avgNet = rows.length ? (totalIn - totalOut) / rows.length : 0;
+
+        return {
+          horizon,
+          baseMonthlyIncome,
+          baseMonthlyExpenses,
+          monthlyServices,
+          salariesMonthly,
+          totalIn,
+          totalOut,
+          avgNet,
+          endBalance,
+          rows
+        };
+      }
+
+      function renderEstimaciones() {
+        const proj = computeProjections();
+        document.getElementById('selectProjHorizon').value = String(proj.horizon);
+        document.getElementById('inputProjExtraIncome').value = Number(state.projections && state.projections.extraIncome) || 0;
+        document.getElementById('inputProjMonthlyExpenses').value = proj.baseMonthlyExpenses;
+        document.getElementById('projBaseSummary').textContent = `Salarios: ${formatMoney(proj.salariesMonthly)}/mes · Servicios: ${formatMoney(proj.monthlyServices)}/mes`;
+
+        document.getElementById('projTotalIn').textContent = formatMoney(proj.totalIn);
+        document.getElementById('projMonthlyInLabel').textContent = `${formatMoney(proj.baseMonthlyIncome)} / mes`;
+        document.getElementById('projTotalOut').textContent = formatMoney(proj.totalOut);
+        document.getElementById('projMonthlyOutLabel').textContent = `${formatMoney(proj.totalOut / Math.max(1, proj.horizon))} / mes promedio`;
+
+        const avgNetEl = document.getElementById('projAvgNet');
+        avgNetEl.textContent = formatMoney(proj.avgNet);
+        avgNetEl.className = `mt-2 text-2xl font-extrabold ${proj.avgNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+        const endBalEl = document.getElementById('projEndBalance');
+        endBalEl.textContent = formatMoney(proj.endBalance);
+        endBalEl.className = `mt-2 text-2xl font-extrabold ${proj.endBalance >= 0 ? 'text-sky-600' : 'text-rose-600'}`;
+
+        // Update Resumen Estimaciones Card too
+        document.getElementById('resumenProjHorizon').textContent = proj.horizon;
+        document.getElementById('resumenProjIn').textContent = formatMoney(proj.totalIn);
+        document.getElementById('resumenProjOut').textContent = formatMoney(proj.totalOut);
+        const resEndEl = document.getElementById('resumenProjEnd');
+        resEndEl.textContent = formatMoney(proj.endBalance);
+        resEndEl.className = `text-lg font-extrabold ${proj.endBalance >= 0 ? 'text-sky-600' : 'text-rose-600'}`;
+
+        // Table
+        const tbody = document.getElementById('projTableBody');
+        tbody.innerHTML = proj.rows.map((r) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(r.label)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-600 whitespace-nowrap">+${formatMoney(r.income)}</td>
+            <td class="py-3 px-4 text-right text-slate-600 whitespace-nowrap">${formatMoney(r.expenses)}</td>
+            <td class="py-3 px-4 text-right text-amber-600 whitespace-nowrap">${formatMoney(r.services)}</td>
+            <td class="py-3 px-4 text-right text-violet-600 whitespace-nowrap">${formatMoney(r.loans)}</td>
+            <td class="py-3 px-4 text-right font-bold whitespace-nowrap ${r.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${r.net >= 0 ? '+' : ''}${formatMoney(r.net)}</td>
+            <td class="py-3 px-4 text-right font-extrabold whitespace-nowrap ${r.balance >= 0 ? 'text-sky-600' : 'text-rose-600'}">${formatMoney(r.balance)}</td>
+          </tr>
+        `).join('');
+
+        renderProjectionCharts(proj);
+      }
+
+      function renderProjectionCharts(proj) {
+        if (typeof Chart === 'undefined') return;
+        const labels = proj.rows.map((r) => r.label);
+        const inData = proj.rows.map((r) => r.income);
+        const outData = proj.rows.map((r) => r.totalOut);
+        const balData = proj.rows.map((r) => r.balance);
+
+        const buildConfig = () => ({
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Ingresos',
+                data: inData,
+                backgroundColor: '#10b981',
+                borderRadius: 6,
+                order: 2
+              },
+              {
+                label: 'Egresos Totales',
+                data: outData,
+                backgroundColor: '#f43f5e',
+                borderRadius: 6,
+                order: 2
+              },
+              {
+                type: 'line',
+                label: 'Balance Acumulado',
+                data: balData,
+                borderColor: '#0ea5e9',
+                backgroundColor: 'rgba(14, 165, 233, 0.12)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                fill: false,
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 12 } } }
+            },
+            scales: {
+              y: { grid: { color: 'rgba(148, 163, 184, 0.15)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+
+        const resCanvas = document.getElementById('chartResumenProjections');
+        if (resCanvas) {
+          if (resumenProjChart) resumenProjChart.destroy();
+          resumenProjChart = new Chart(resCanvas, buildConfig());
+        }
+
+        const fullCanvas = document.getElementById('chartProjections');
+        if (fullCanvas) {
+          if (fullProjChart) fullProjChart.destroy();
+          fullProjChart = new Chart(fullCanvas, buildConfig());
+        }
+      }
+
       function renderVehiculo() {
         const v = state.vehicle;
         document.getElementById('vehicleTitleDisplay').textContent = v.name || 'Mi Vehículo';
@@ -2280,6 +2621,7 @@
         renderServicios();
         renderCompartidos();
         renderPrestamos();
+        renderEstimaciones();
         renderCalendario();
         renderVehiculo();
         renderAjustes();
@@ -3672,6 +4014,25 @@
       });
       document.getElementById('btnSettingsClearAll').addEventListener('click', () => {
         openDataOptionsModal();
+      });
+
+      // Estimaciones listeners
+      document.getElementById('selectProjHorizon').addEventListener('change', (e) => {
+        state.projections.horizon = parseInt(e.target.value, 10) || 6;
+        saveState();
+        renderEstimaciones();
+      });
+      document.getElementById('inputProjExtraIncome').addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value);
+        state.projections.extraIncome = !isNaN(val) && val >= 0 ? val : 0;
+        saveState();
+        renderEstimaciones();
+      });
+      document.getElementById('inputProjMonthlyExpenses').addEventListener('change', (e) => {
+        const raw = e.target.value.trim();
+        state.projections.monthlyExpensesOverride = raw === '' ? null : Math.max(0, parseFloat(raw) || 0);
+        saveState();
+        renderEstimaciones();
       });
 
       // Init
