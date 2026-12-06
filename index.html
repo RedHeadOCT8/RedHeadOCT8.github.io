@@ -621,12 +621,12 @@
           { id: 'exp_6', date: '2026-11-28', concept: 'Material de estudio', category: 'Educación', payment: 'Transferencia', amount: 650 }
         ],
         services: [
-          { id: 'srv_1', name: 'Renta Departamento', amount: 6500, dueDay: 5, frequency: 'Mensual', paid: true, category: 'Vivienda' },
-          { id: 'srv_2', name: 'Internet Fibra Óptica', amount: 599, dueDay: 10, frequency: 'Mensual', paid: false, category: 'Conectividad' },
-          { id: 'srv_3', name: 'Luz (CFE)', amount: 740, dueDay: 15, frequency: 'Bimestral', paid: false, category: 'Energía' },
-          { id: 'srv_4', name: 'Agua (CESPT)', amount: 280, dueDay: 18, frequency: 'Mensual', paid: false, category: 'Agua' },
-          { id: 'srv_5', name: 'Plan Celular', amount: 399, dueDay: 22, frequency: 'Mensual', paid: true, category: 'Telefonía' },
-          { id: 'srv_6', name: 'Streaming Música y Video', amount: 249, dueDay: 25, frequency: 'Mensual', paid: false, category: 'Suscripciones' }
+          { id: 'srv_1', name: 'Renta Departamento', amount: 6500, dueDay: 5, dueDate: '2026-12-05', frequency: 'Mensual', paid: true, category: 'Vivienda' },
+          { id: 'srv_2', name: 'Internet Fibra Óptica', amount: 599, dueDay: 10, dueDate: '2026-12-10', frequency: 'Mensual', paid: false, category: 'Conectividad' },
+          { id: 'srv_3', name: 'Luz (CFE)', amount: 740, dueDay: 15, dueDate: '2026-12-15', frequency: 'Bimestral', paid: false, category: 'Energía' },
+          { id: 'srv_4', name: 'Agua (CESPT)', amount: 280, dueDay: 18, dueDate: '2026-12-18', frequency: 'Mensual', paid: false, category: 'Agua' },
+          { id: 'srv_5', name: 'Plan Celular', amount: 399, dueDay: 22, dueDate: '2026-12-22', frequency: 'Mensual', paid: true, category: 'Telefonía' },
+          { id: 'srv_6', name: 'Streaming Música y Video', amount: 249, dueDay: 25, dueDate: '2026-12-25', frequency: 'Mensual', paid: false, category: 'Suscripciones' }
         ],
         shared: [
           { id: 'shr_1', date: '2026-12-04', description: 'Cena tacos y bebidas', totalAmount: 920, paidBy: 'Yo', person: 'Carlos', myShare: 460, theirShare: 460, settled: false },
@@ -697,6 +697,36 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function serviceMatchesDate(srv, year, month0, day) {
+        if (srv.dueDate) {
+          const parts = srv.dueDate.split('-');
+          if (parts.length === 3) {
+            const sYear = parseInt(parts[0], 10);
+            const sMonth0 = parseInt(parts[1], 10) - 1;
+            const sDay = parseInt(parts[2], 10);
+            if (sDay !== day) return false;
+            const diffMonths = (year - sYear) * 12 + (month0 - sMonth0);
+            if (diffMonths < 0) return false;
+            if (srv.frequency === 'Anual') return diffMonths % 12 === 0;
+            if (srv.frequency === 'Bimestral') return diffMonths % 2 === 0;
+            return true;
+          }
+        }
+        return Number(srv.dueDay) === day;
+      }
+
+      function getServiceDueLabel(srv) {
+        if (srv.dueDate) {
+          const parts = srv.dueDate.split('-');
+          if (parts.length === 3) {
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            const m = months[parseInt(parts[1], 10) - 1] || '';
+            return `${parseInt(parts[2], 10)} ${m} ${parts[0]}`;
+          }
+        }
+        return `Día ${srv.dueDay}`;
       }
 
       function todayISO() {
@@ -947,9 +977,14 @@
                     <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(goal.name)}</h3>
                     ${goal.deadline ? `<p class="text-xs text-slate-400 mt-0.5">Meta: ${escapeHtml(goal.deadline)}</p>` : ''}
                   </div>
-                  <button type="button" data-delete-saving="${goal.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar meta">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-edit-saving="${goal.id}" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Editar meta">
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" data-delete-saving="${goal.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar meta">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="mt-4">
@@ -1027,6 +1062,9 @@
             <td class="py-3.5 px-4 text-slate-600">${escapeHtml(e.payment)}</td>
             <td class="py-3.5 px-4 text-right font-bold text-rose-600 whitespace-nowrap">${formatMoney(e.amount)}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button type="button" data-edit-expense="${e.id}" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Editar gasto">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
               <button type="button" data-delete-expense="${e.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar gasto">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
@@ -1073,11 +1111,16 @@
                   ${s.paid ? 'Pagado' : 'Pendiente'}
                 </span>
                 <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(s.name)}</h3>
-                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.category)} · ${escapeHtml(s.frequency)} · Día ${s.dueDay}</p>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(s.category)} · ${escapeHtml(s.frequency)} · ${escapeHtml(getServiceDueLabel(s))}</p>
               </div>
-              <button type="button" data-delete-service="${s.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar servicio">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              <div class="flex items-center gap-1">
+                <button type="button" data-edit-service="${s.id}" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Editar servicio">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-delete-service="${s.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar servicio">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
@@ -1180,6 +1223,9 @@
                 }">
                   ${item.settled ? 'Reabrir' : 'Liquidar'}
                 </button>
+                <button type="button" data-edit-shared="${item.id}" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Editar">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
                 <button type="button" data-delete-shared="${item.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
@@ -1211,7 +1257,7 @@
           const dateStr = `${year}-${mm}-${dd}`;
 
           const dayExpenses = state.expenses.filter((e) => e.date === dateStr);
-          const dayServices = state.services.filter((srv) => Number(srv.dueDay) === day);
+          const dayServices = state.services.filter((srv) => serviceMatchesDate(srv, year, month, day));
           const dayNotes = state.calendarNotes.filter((n) => n.date === dateStr);
 
           const isSelected = dateStr === calSelectedDate;
@@ -1246,9 +1292,12 @@
 
         // Render selected day detail
         document.getElementById('calSelectedDateLabel').textContent = calSelectedDate;
-        const selectedDayNum = parseInt(calSelectedDate.split('-')[2], 10);
+        const selParts = calSelectedDate.split('-');
+        const selYear = parseInt(selParts[0], 10);
+        const selMonth0 = parseInt(selParts[1], 10) - 1;
+        const selectedDayNum = parseInt(selParts[2], 10);
         const selExpenses = state.expenses.filter((e) => e.date === calSelectedDate);
-        const selServices = state.services.filter((srv) => Number(srv.dueDay) === selectedDayNum);
+        const selServices = state.services.filter((srv) => serviceMatchesDate(srv, selYear, selMonth0, selectedDayNum));
         const selNotes = state.calendarNotes.filter((n) => n.date === calSelectedDate);
 
         const listEl = document.getElementById('calSelectedDayList');
@@ -1351,9 +1400,14 @@
                 <p class="text-xs text-slate-500 mt-0.5">${(Number(m.mileage) || 0).toLocaleString('es-MX')} km · ${escapeHtml(m.workshop || 'Taller sin especificar')}</p>
                 ${m.notes ? `<p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2 rounded-lg">${escapeHtml(m.notes)}</p>` : ''}
               </div>
-              <button type="button" data-delete-maintenance="${m.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+              <div class="flex items-center gap-1">
+                <button type="button" data-edit-maintenance="${m.id}" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition cursor-pointer" title="Editar">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-delete-maintenance="${m.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
               <span class="text-lg font-extrabold text-slate-900">${formatMoney(m.cost)}</span>
@@ -1379,48 +1433,45 @@
       }
 
       // ==================== MODALS & FORMS ====================
-      function openNewSavingModal() {
+      function openNewSavingModal(editId) {
+        const existing = editId ? state.savings.find((g) => g.id === editId) : null;
+        const cats = ['Seguridad', 'Viajes', 'Vehículo', 'Educación', 'Tecnología', 'General'];
         openModal(`
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900">Nueva Meta de Ahorro</h3>
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Meta de Ahorro' : 'Nueva Meta de Ahorro'}</h3>
               <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="formNewSaving" class="space-y-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la meta</label>
-                <input name="name" type="text" required placeholder="Ej. Fondo de emergencia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input name="name" type="text" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="Ej. Fondo de emergencia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
                   <select name="category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="Seguridad">Seguridad</option>
-                    <option value="Viajes">Viajes</option>
-                    <option value="Vehículo">Vehículo</option>
-                    <option value="Educación">Educación</option>
-                    <option value="Tecnología">Tecnología</option>
-                    <option value="General">General</option>
+                    ${cats.map((c) => `<option value="${c}" ${existing && existing.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                   </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha objetivo</label>
-                  <input name="deadline" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <input name="deadline" type="date" value="${existing && existing.deadline ? escapeHtml(existing.deadline) : ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Monto objetivo (MXN)</label>
-                  <input name="target" type="number" min="1" step="0.01" required placeholder="10000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <input name="target" type="number" min="1" step="0.01" required value="${existing ? existing.target : ''}" placeholder="10000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Ahorro inicial (MXN)</label>
-                  <input name="current" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">${existing ? 'Ahorro actual (MXN)' : 'Ahorro inicial (MXN)'}</label>
+                  <input name="current" type="number" min="0" step="0.01" value="${existing ? existing.current : 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </div>
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer">Crear Meta</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl cursor-pointer">${existing ? 'Guardar Cambios' : 'Crear Meta'}</button>
               </div>
             </form>
           </div>
@@ -1430,19 +1481,27 @@
         document.getElementById('formNewSaving').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.savings.push({
-            id: uid('sav'),
-            name: fd.get('name').trim(),
-            category: fd.get('category'),
-            deadline: fd.get('deadline'),
-            target: parseFloat(fd.get('target')) || 0,
-            current: parseFloat(fd.get('current')) || 0,
-            history: []
-          });
+          if (existing) {
+            existing.name = fd.get('name').trim();
+            existing.category = fd.get('category');
+            existing.deadline = fd.get('deadline');
+            existing.target = parseFloat(fd.get('target')) || 0;
+            existing.current = parseFloat(fd.get('current')) || 0;
+          } else {
+            state.savings.push({
+              id: uid('sav'),
+              name: fd.get('name').trim(),
+              category: fd.get('category'),
+              deadline: fd.get('deadline'),
+              target: parseFloat(fd.get('target')) || 0,
+              current: parseFloat(fd.get('current')) || 0,
+              history: []
+            });
+          }
           saveState();
           renderAll();
           closeModal();
-          showToast('Meta de ahorro creada');
+          showToast(existing ? 'Meta de ahorro actualizada' : 'Meta de ahorro creada');
         });
       }
 
@@ -1493,54 +1552,48 @@
         });
       }
 
-      function openNewExpenseModal() {
+      function openNewExpenseModal(editId) {
+        const existing = editId ? state.expenses.find((x) => x.id === editId) : null;
+        const cats = ['Alimentación', 'Transporte', 'Salud', 'Entretenimiento', 'Educación', 'Compras', 'Otros'];
+        const pays = ['Débito', 'Crédito', 'Efectivo', 'Transferencia'];
         openModal(`
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900">Registrar Gasto Personal</h3>
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Gasto Personal' : 'Registrar Gasto Personal'}</h3>
               <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="formNewExpense" class="space-y-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Concepto</label>
-                <input name="concept" type="text" required placeholder="Ej. Comida, gasolina, farmacia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input name="concept" type="text" required value="${existing ? escapeHtml(existing.concept) : ''}" placeholder="Ej. Comida, gasolina, farmacia" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Monto (MXN)</label>
-                  <input name="amount" type="number" min="0.01" step="0.01" required placeholder="250.00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                  <input name="amount" type="number" min="0.01" step="0.01" required value="${existing ? existing.amount : ''}" placeholder="250.00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
-                  <input name="date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                  <input name="date" type="date" value="${existing ? escapeHtml(existing.date) : todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
                   <select name="category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-                    <option value="Alimentación">Alimentación</option>
-                    <option value="Transporte">Transporte</option>
-                    <option value="Salud">Salud</option>
-                    <option value="Entretenimiento">Entretenimiento</option>
-                    <option value="Educación">Educación</option>
-                    <option value="Compras">Compras</option>
-                    <option value="Otros">Otros</option>
+                    ${cats.map((c) => `<option value="${c}" ${existing && existing.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                   </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Método de pago</label>
                   <select name="payment" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-                    <option value="Débito">Débito</option>
-                    <option value="Crédito">Crédito</option>
-                    <option value="Efectivo">Efectivo</option>
-                    <option value="Transferencia">Transferencia</option>
+                    ${pays.map((p) => `<option value="${p}" ${existing && existing.payment === p ? 'selected' : ''}>${p}</option>`).join('')}
                   </select>
                 </div>
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer">Guardar Gasto</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer">${existing ? 'Guardar Cambios' : 'Guardar Gasto'}</button>
               </div>
             </form>
           </div>
@@ -1550,67 +1603,77 @@
         document.getElementById('formNewExpense').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.expenses.push({
-            id: uid('exp'),
-            concept: fd.get('concept').trim(),
-            amount: parseFloat(fd.get('amount')) || 0,
-            date: fd.get('date'),
-            category: fd.get('category'),
-            payment: fd.get('payment')
-          });
+          if (existing) {
+            existing.concept = fd.get('concept').trim();
+            existing.amount = parseFloat(fd.get('amount')) || 0;
+            existing.date = fd.get('date');
+            existing.category = fd.get('category');
+            existing.payment = fd.get('payment');
+          } else {
+            state.expenses.push({
+              id: uid('exp'),
+              concept: fd.get('concept').trim(),
+              amount: parseFloat(fd.get('amount')) || 0,
+              date: fd.get('date'),
+              category: fd.get('category'),
+              payment: fd.get('payment')
+            });
+          }
           saveState();
           renderAll();
           closeModal();
-          showToast('Gasto registrado');
+          showToast(existing ? 'Gasto actualizado' : 'Gasto registrado');
         });
       }
 
-      function openNewServiceModal() {
+      function openNewServiceModal(editId) {
+        const existing = editId ? state.services.find((srv) => srv.id === editId) : null;
+        const cats = ['Vivienda', 'Energía', 'Agua', 'Conectividad', 'Telefonía', 'Suscripciones'];
+        const freqs = ['Mensual', 'Bimestral', 'Anual'];
+        const defaultDueDate = existing && existing.dueDate
+          ? existing.dueDate
+          : existing && existing.dueDay
+          ? `${todayISO().slice(0, 8)}${String(existing.dueDay).padStart(2, '0')}`
+          : todayISO();
         openModal(`
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900">Nuevo Servicio</h3>
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Servicio' : 'Nuevo Servicio'}</h3>
               <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="formNewService" class="space-y-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del servicio</label>
-                <input name="name" type="text" required placeholder="Ej. Luz CFE, Internet, Renta" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <input name="name" type="text" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="Ej. Luz CFE, Internet, Renta" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Monto estimado (MXN)</label>
-                  <input name="amount" type="number" min="1" step="0.01" required placeholder="599" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <input name="amount" type="number" min="1" step="0.01" required value="${existing ? existing.amount : ''}" placeholder="599" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Día de vencimiento</label>
-                  <input name="dueDay" type="number" min="1" max="31" value="15" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de vencimiento</label>
+                  <input name="dueDate" type="date" value="${escapeHtml(defaultDueDate)}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
                   <select name="category" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <option value="Vivienda">Vivienda</option>
-                    <option value="Energía">Energía</option>
-                    <option value="Agua">Agua</option>
-                    <option value="Conectividad">Conectividad</option>
-                    <option value="Telefonía">Telefonía</option>
-                    <option value="Suscripciones">Suscripciones</option>
+                    ${cats.map((c) => `<option value="${c}" ${existing && existing.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                   </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Frecuencia</label>
                   <select name="frequency" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <option value="Mensual">Mensual</option>
-                    <option value="Bimestral">Bimestral</option>
-                    <option value="Anual">Anual</option>
+                    ${freqs.map((fr) => `<option value="${fr}" ${existing && existing.frequency === fr ? 'selected' : ''}>${fr}</option>`).join('')}
                   </select>
                 </div>
               </div>
+              <p class="text-xs text-slate-500">Se agregará automáticamente al calendario según el mes, día y frecuencia elegidos.</p>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl cursor-pointer">Guardar Servicio</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl cursor-pointer">${existing ? 'Guardar Cambios' : 'Guardar Servicio'}</button>
               </div>
             </form>
           </div>
@@ -1620,71 +1683,85 @@
         document.getElementById('formNewService').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.services.push({
-            id: uid('srv'),
-            name: fd.get('name').trim(),
-            amount: parseFloat(fd.get('amount')) || 0,
-            dueDay: parseInt(fd.get('dueDay'), 10) || 1,
-            category: fd.get('category'),
-            frequency: fd.get('frequency'),
-            paid: false
-          });
+          const dueDateVal = fd.get('dueDate');
+          const dueDayVal = parseInt(dueDateVal.split('-')[2], 10) || 1;
+          if (existing) {
+            existing.name = fd.get('name').trim();
+            existing.amount = parseFloat(fd.get('amount')) || 0;
+            existing.dueDate = dueDateVal;
+            existing.dueDay = dueDayVal;
+            existing.category = fd.get('category');
+            existing.frequency = fd.get('frequency');
+          } else {
+            state.services.push({
+              id: uid('srv'),
+              name: fd.get('name').trim(),
+              amount: parseFloat(fd.get('amount')) || 0,
+              dueDate: dueDateVal,
+              dueDay: dueDayVal,
+              category: fd.get('category'),
+              frequency: fd.get('frequency'),
+              paid: false
+            });
+          }
           saveState();
           renderAll();
           closeModal();
-          showToast('Servicio agregado');
+          showToast(existing ? 'Servicio actualizado y sincronizado con el calendario' : 'Servicio agregado al calendario');
         });
       }
 
-      function openNewSharedModal() {
+      function openNewSharedModal(editId) {
+        const existing = editId ? state.shared.find((sItem) => sItem.id === editId) : null;
+        const isCustom = existing && Math.abs((existing.totalAmount / 2) - existing.theirShare) > 0.01;
         openModal(`
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900">Nuevo Gasto Compartido</h3>
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Gasto Compartido' : 'Nuevo Gasto Compartido'}</h3>
               <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="formNewShared" class="space-y-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción</label>
-                <input name="description" type="text" required placeholder="Ej. Cena, súper del depa, Uber" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input name="description" type="text" required value="${existing ? escapeHtml(existing.description) : ''}" placeholder="Ej. Cena, súper del depa, Uber" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Monto total (MXN)</label>
-                  <input id="sharedTotalInput" name="totalAmount" type="number" min="1" step="0.01" required placeholder="800" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <input id="sharedTotalInput" name="totalAmount" type="number" min="1" step="0.01" required value="${existing ? existing.totalAmount : ''}" placeholder="800" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
-                  <input name="date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <input name="date" type="date" value="${existing ? escapeHtml(existing.date) : todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">¿Con quién compartes?</label>
-                  <input id="sharedPersonInput" name="person" type="text" required placeholder="Ej. Ana, Carlos" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <input id="sharedPersonInput" name="person" type="text" required value="${existing ? escapeHtml(existing.person) : ''}" placeholder="Ej. Ana, Carlos" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">¿Quién pagó?</label>
                   <select name="paidBy" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="Yo">Yo pagué</option>
-                    <option value="Otra persona">Pagó la otra persona</option>
+                    <option value="Yo" ${!existing || existing.paidBy === 'Yo' ? 'selected' : ''}>Yo pagué</option>
+                    <option value="Otra persona" ${existing && existing.paidBy !== 'Yo' ? 'selected' : ''}>Pagó la otra persona</option>
                   </select>
                 </div>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">División</label>
                 <select id="sharedSplitMode" name="splitMode" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="50-50">Partes iguales (50% / 50%)</option>
-                  <option value="custom">Monto personalizado para la otra persona</option>
+                  <option value="50-50" ${!isCustom ? 'selected' : ''}>Partes iguales (50% / 50%)</option>
+                  <option value="custom" ${isCustom ? 'selected' : ''}>Monto personalizado para la otra persona</option>
                 </select>
               </div>
-              <div id="customShareWrap" class="hidden">
+              <div id="customShareWrap" class="${isCustom ? '' : 'hidden'}">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Parte que corresponde a la otra persona (MXN)</label>
-                <input name="theirCustomShare" type="number" min="0" step="0.01" placeholder="400" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input name="theirCustomShare" type="number" min="0" step="0.01" value="${existing ? existing.theirShare : ''}" placeholder="400" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl cursor-pointer">Guardar Cuenta</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl cursor-pointer">${existing ? 'Guardar Cambios' : 'Guardar Cuenta'}</button>
               </div>
             </form>
           </div>
@@ -1710,21 +1787,31 @@
             }
           }
           const myShare = Math.max(0, total - theirShare);
-          state.shared.push({
-            id: uid('shr'),
-            date: fd.get('date'),
-            description: fd.get('description').trim(),
-            totalAmount: total,
-            paidBy: paidByVal,
-            person: person,
-            myShare,
-            theirShare,
-            settled: false
-          });
+          if (existing) {
+            existing.date = fd.get('date');
+            existing.description = fd.get('description').trim();
+            existing.totalAmount = total;
+            existing.paidBy = paidByVal;
+            existing.person = person;
+            existing.myShare = myShare;
+            existing.theirShare = theirShare;
+          } else {
+            state.shared.push({
+              id: uid('shr'),
+              date: fd.get('date'),
+              description: fd.get('description').trim(),
+              totalAmount: total,
+              paidBy: paidByVal,
+              person: person,
+              myShare,
+              theirShare,
+              settled: false
+            });
+          }
           saveState();
           renderAll();
           closeModal();
-          showToast('Gasto compartido registrado');
+          showToast(existing ? 'Gasto compartido actualizado' : 'Gasto compartido registrado');
         });
       }
 
@@ -1856,52 +1943,53 @@
         });
       }
 
-      function openNewMaintenanceModal() {
+      function openNewMaintenanceModal(editId) {
+        const existing = editId ? state.maintenance.find((m) => m.id === editId) : null;
         openModal(`
           <div class="p-6">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900">Registrar Mantenimiento</h3>
+              <h3 class="text-lg font-bold text-slate-900">${existing ? 'Editar Mantenimiento' : 'Registrar Mantenimiento'}</h3>
               <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="formNewMaintenance" class="space-y-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de mantenimiento</label>
-                <input name="type" type="text" required placeholder="Ej. Cambio de aceite, frenos, llantas" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
+                <input name="type" type="text" required value="${existing ? escapeHtml(existing.type) : ''}" placeholder="Ej. Cambio de aceite, frenos, llantas" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
-                  <input name="date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
+                  <input name="date" type="date" value="${existing ? escapeHtml(existing.date) : todayISO()}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Costo (MXN)</label>
-                  <input name="cost" type="number" min="0" step="0.01" required placeholder="1200" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
+                  <input name="cost" type="number" min="0" step="0.01" required value="${existing ? existing.cost : ''}" placeholder="1200" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Kilometraje</label>
-                  <input name="mileage" type="number" min="0" value="${Number(state.vehicle.mileage) || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
+                  <input name="mileage" type="number" min="0" value="${existing ? (Number(existing.mileage) || 0) : (Number(state.vehicle.mileage) || 0)}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
                   <select name="done" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-slate-500">
-                    <option value="false">Pendiente / Programado</option>
-                    <option value="true">Realizado</option>
+                    <option value="false" ${!existing || !existing.done ? 'selected' : ''}>Pendiente / Programado</option>
+                    <option value="true" ${existing && existing.done ? 'selected' : ''}>Realizado</option>
                   </select>
                 </div>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Taller o lugar</label>
-                <input name="workshop" type="text" placeholder="Ej. Taller El Centro" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
+                <input name="workshop" type="text" value="${existing ? escapeHtml(existing.workshop || '') : ''}" placeholder="Ej. Taller El Centro" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Notas</label>
-                <input name="notes" type="text" placeholder="Ej. Aceite sintético, garantía 6 meses" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
+                <input name="notes" type="text" value="${existing ? escapeHtml(existing.notes || '') : ''}" placeholder="Ej. Aceite sintético, garantía 6 meses" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500" />
               </div>
               <div class="flex justify-end gap-2 pt-2">
                 <button type="button" id="cancelModalBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancelar</button>
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl cursor-pointer">Guardar Mantenimiento</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl cursor-pointer">${existing ? 'Guardar Cambios' : 'Guardar Mantenimiento'}</button>
               </div>
             </form>
           </div>
@@ -1911,20 +1999,30 @@
         document.getElementById('formNewMaintenance').addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.maintenance.push({
-            id: uid('mnt'),
-            type: fd.get('type').trim(),
-            date: fd.get('date'),
-            cost: parseFloat(fd.get('cost')) || 0,
-            mileage: parseInt(fd.get('mileage'), 10) || 0,
-            done: fd.get('done') === 'true',
-            workshop: fd.get('workshop').trim(),
-            notes: fd.get('notes').trim()
-          });
+          if (existing) {
+            existing.type = fd.get('type').trim();
+            existing.date = fd.get('date');
+            existing.cost = parseFloat(fd.get('cost')) || 0;
+            existing.mileage = parseInt(fd.get('mileage'), 10) || 0;
+            existing.done = fd.get('done') === 'true';
+            existing.workshop = fd.get('workshop').trim();
+            existing.notes = fd.get('notes').trim();
+          } else {
+            state.maintenance.push({
+              id: uid('mnt'),
+              type: fd.get('type').trim(),
+              date: fd.get('date'),
+              cost: parseFloat(fd.get('cost')) || 0,
+              mileage: parseInt(fd.get('mileage'), 10) || 0,
+              done: fd.get('done') === 'true',
+              workshop: fd.get('workshop').trim(),
+              notes: fd.get('notes').trim()
+            });
+          }
           saveState();
           renderAll();
           closeModal();
-          showToast('Mantenimiento registrado');
+          showToast(existing ? 'Mantenimiento actualizado' : 'Mantenimiento registrado');
         });
       }
 
@@ -1979,6 +2077,31 @@
 
       // ==================== GLOBAL EVENT DELEGATION ====================
       document.addEventListener('click', (e) => {
+        const editSaving = e.target.closest('[data-edit-saving]');
+        if (editSaving) {
+          openNewSavingModal(editSaving.dataset.editSaving);
+          return;
+        }
+        const editExp = e.target.closest('[data-edit-expense]');
+        if (editExp) {
+          openNewExpenseModal(editExp.dataset.editExpense);
+          return;
+        }
+        const editSrv = e.target.closest('[data-edit-service]');
+        if (editSrv) {
+          openNewServiceModal(editSrv.dataset.editService);
+          return;
+        }
+        const editShr = e.target.closest('[data-edit-shared]');
+        if (editShr) {
+          openNewSharedModal(editShr.dataset.editShared);
+          return;
+        }
+        const editMnt = e.target.closest('[data-edit-maintenance]');
+        if (editMnt) {
+          openNewMaintenanceModal(editMnt.dataset.editMaintenance);
+          return;
+        }
         const delSaving = e.target.closest('[data-delete-saving]');
         if (delSaving) {
           state.savings = state.savings.filter((g) => g.id !== delSaving.dataset.deleteSaving);
@@ -2100,17 +2223,17 @@
       });
 
       // Direct button bindings
-      document.getElementById('btnNewSavingGoal').addEventListener('click', openNewSavingModal);
-      document.getElementById('quickAddSaving').addEventListener('click', openNewSavingModal);
+      document.getElementById('btnNewSavingGoal').addEventListener('click', () => openNewSavingModal());
+      document.getElementById('quickAddSaving').addEventListener('click', () => openNewSavingModal());
 
-      document.getElementById('btnNewExpense').addEventListener('click', openNewExpenseModal);
-      document.getElementById('quickAddExpense').addEventListener('click', openNewExpenseModal);
+      document.getElementById('btnNewExpense').addEventListener('click', () => openNewExpenseModal());
+      document.getElementById('quickAddExpense').addEventListener('click', () => openNewExpenseModal());
 
-      document.getElementById('btnNewService').addEventListener('click', openNewServiceModal);
-      document.getElementById('quickAddService').addEventListener('click', openNewServiceModal);
+      document.getElementById('btnNewService').addEventListener('click', () => openNewServiceModal());
+      document.getElementById('quickAddService').addEventListener('click', () => openNewServiceModal());
 
-      document.getElementById('btnNewShared').addEventListener('click', openNewSharedModal);
-      document.getElementById('quickAddShared').addEventListener('click', openNewSharedModal);
+      document.getElementById('btnNewShared').addEventListener('click', () => openNewSharedModal());
+      document.getElementById('quickAddShared').addEventListener('click', () => openNewSharedModal());
 
       document.getElementById('btnOpenResetModal').addEventListener('click', openDataOptionsModal);
 
@@ -2162,7 +2285,7 @@
       document.getElementById('btnNewCalendarNote').addEventListener('click', () => openCalendarNoteModal());
       document.getElementById('btnAddOnSelectedDate').addEventListener('click', () => openCalendarNoteModal(calSelectedDate));
       document.getElementById('btnEditVehicleProfile').addEventListener('click', openEditVehicleModal);
-      document.getElementById('btnNewMaintenance').addEventListener('click', openNewMaintenanceModal);
+      document.getElementById('btnNewMaintenance').addEventListener('click', () => openNewMaintenanceModal());
 
       // Init
       renderAll();
